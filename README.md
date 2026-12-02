@@ -41,18 +41,6 @@ curl -X POST localhost:8000/readings -H 'X-API-Key: dev-key' -H 'content-type: a
   -d '{"machine": "External-01", "power_kw": 12.5, "status": "idle"}'
 ```
 
-## Anomaly detection
-One Isolation Forest per machine, trained on its last 5000 readings, using power and a
-running/idle flag (40 kW is normal for a running press, but an anomaly for an idle one). Fault
-readings are excluded because a fault is an explicit status event. Two safeguards keep it quiet
-on clean data: the expected anomaly share (`ANOMALY_CONTAMINATION`, 1 %) and a minimum score.
-A "change in power" feature was tried and removed: normal running/idle switches then look like
-anomalies. New anomalies are stored once (unique machine + timestamp) and shown in Grafana.
-
-On the simulated data (injected spikes of 2.5x power for three readings, 4 runs of 4000
-readings) it found all injected spikes with no false alarms, and flagged nothing on clean data.
-Note that the settings were tuned on the same simulator, so real machines will need re-tuning.
-
 ## Tests
 ```bash
 pip install -r requirements-dev.txt
